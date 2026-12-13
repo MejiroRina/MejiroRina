@@ -72,8 +72,16 @@ LANG_COLORS_LIGHT = {
 }
 
 MONO_FONT = (
-    "'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, "
+    "'Maple Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, "
     "'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace"
+)
+DISPLAY_FONT = (
+    "'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'Songti SC', "
+    "'Noto Serif CJK SC', 'Noto Serif CJK JP', Georgia, serif"
+)
+SANS_FONT = (
+    "-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', "
+    "'Microsoft YaHei', sans-serif"
 )
 
 USER_SUMMARY_QUERY = """
@@ -236,15 +244,17 @@ def aggregate_metrics(raw: dict) -> dict:
                 continue
             lang_bytes[lang] = lang_bytes.get(lang, 0) + edge["size"]
 
-    total_bytes = sum(lang_bytes.values()) or 1
-    sorted_langs = sorted(lang_bytes.items(), key=lambda x: -x[1])
-    top5 = sorted_langs[:5]
-    other_bytes = sum(v for _, v in sorted_langs[5:])
-    languages = [(k, round(v * 100.0 / total_bytes, 1)) for k, v in top5]
-    if other_bytes > 0:
-        other_pct = round(max(0.0, 100.0 - sum(p for _, p in languages)), 1)
-        if other_pct > 0:
-            languages.append(("Other", other_pct))
+    total_bytes = sum(lang_bytes.values())
+    languages: list[tuple[str, float]] = []
+    if total_bytes > 0:
+        sorted_langs = sorted(lang_bytes.items(), key=lambda x: -x[1])
+        top5 = sorted_langs[:5]
+        other_bytes = sum(v for _, v in sorted_langs[5:])
+        languages = [(k, round(v * 100.0 / total_bytes, 1)) for k, v in top5]
+        if other_bytes > 0:
+            other_pct = round(max(0.0, 100.0 - sum(p for _, p in languages)), 1)
+            if other_pct > 0:
+                languages.append(("Other", other_pct))
 
     releases = []
     for n in repo_nodes:
@@ -278,173 +288,196 @@ def esc(text: str) -> str:
 def truncate_text(text: str, max_chars: int) -> str:
     if len(text) <= max_chars:
         return text
-    return text[: max_chars - 1] + "…"
+    return text[: max(1, max_chars - 1)] + "…"
 
 
 def render_hero_svg(theme_name: str) -> str:
+    """Typographic hero with separate desktop and mobile (<=520px) SVG compositions.
+
+    Echoes seiun.io's 星夜/朝凪 palette and `❯ ~/seiun` terminal signature. Desktop shows
+    the identity block alongside a decorative constellation + baseline wave; narrow viewports
+    switch via internal CSS `@media (max-width: 520px)` to a 3-line large-type layout where
+    every text element is >=28 SVG units (>=12px rendered at 360px image width).
+    """
     t = THEMES[theme_name]
-    w, h = 860, 252
-    rows = [
-        ("name", "星雲希凪 · Seiun Kinagi", t["ink"]),
-        ("orgs", "Team-Haruki · seiunx-dev  (Founder & Lead Dev)", t["ink"]),
-        ("focus", "Game Asset/Codec Pipelines · Distributed Infra · Browser Runtimes", t["ink"]),
-        ("stack", "Rust · Go · TypeScript · Python 3.14t · Vue · C# · C++", t["mint"]),
-        ("based", "Guangzhou, China (UTC+8)  ·  zh-CN / yue / ja / en", t["ink"]),
-        ("web", "seiun.io  ·  seiun@seiun.io", t["iris"]),
-    ]
-
-    rows_svg = []
-    start_y = 104
-    for idx, (label, val, val_color) in enumerate(rows):
-        y = start_y + idx * 21
-        rows_svg.append(
-            f'<text x="234" y="{y}" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="12.5">{esc(label)}</text>'
-            f'<text x="294" y="{y}" fill="{val_color}" font-family="{MONO_FONT}" font-size="12.5">{esc(val)}</text>'
-        )
-
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="Seiun Kinagi developer terminal profile">
+    w, h = 840, 204
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="星雲希凪 · Seiun Kinagi — Founder of Seiunx Network and Haruki Dev Team">
+  <style>
+    .hero-mobile {{ display: none; }}
+    @media (max-width: 520px) {{
+      .hero-desktop {{ display: none; }}
+      .hero-mobile {{ display: inline; }}
+    }}
+  </style>
   <defs>
-    <radialGradient id="nebula-{theme_name}" cx="50%" cy="50%" r="52%">
+    <radialGradient id="nebula-glow-{theme_name}" cx="82%" cy="46%" r="44%">
       <stop offset="0%" stop-color="{t["iris"]}" stop-opacity="0.22"/>
-      <stop offset="55%" stop-color="{t["mint"]}" stop-opacity="0.08"/>
+      <stop offset="55%" stop-color="{t["mint"]}" stop-opacity="0.09"/>
       <stop offset="100%" stop-color="{t["bg"]}" stop-opacity="0"/>
     </radialGradient>
-    <clipPath id="win-{theme_name}">
-      <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10"/>
+    <linearGradient id="wave-stroke-{theme_name}" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop offset="0%" stop-color="{t["mint"]}" stop-opacity="0.18"/>
+      <stop offset="45%" stop-color="{t["mint"]}" stop-opacity="0.72"/>
+      <stop offset="78%" stop-color="{t["iris"]}" stop-opacity="0.82"/>
+      <stop offset="100%" stop-color="{t["rose"]}" stop-opacity="0.45"/>
+    </linearGradient>
+    <clipPath id="hero-clip-{theme_name}">
+      <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12"/>
     </clipPath>
   </defs>
 
-  <g clip-path="url(#win-{theme_name})">
+  <g clip-path="url(#hero-clip-{theme_name})">
     <rect x="0" y="0" width="{w}" height="{h}" fill="{t["bg"]}"/>
-    <circle cx="116" cy="144" r="88" fill="url(#nebula-{theme_name})"/>
+    <rect x="0" y="0" width="{w}" height="{h}" fill="url(#nebula-glow-{theme_name})"/>
 
-    <rect x="0" y="0" width="{w}" height="34" fill="{t["surface"]}"/>
-    <line x1="0" y1="34" x2="{w}" y2="34" stroke="{t["line"]}" stroke-width="1"/>
-    <circle cx="20" cy="17" r="5" fill="{t["dot_r"]}" opacity="0.85"/>
-    <circle cx="38" cy="17" r="5" fill="{t["dot_y"]}" opacity="0.85"/>
-    <circle cx="56" cy="17" r="5" fill="{t["dot_g"]}" opacity="0.85"/>
-    <text x="{w // 2}" y="21" text-anchor="middle" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="12">seiun@nebula: ~/seiun</text>
-    <text x="{w - 18}" y="21" text-anchor="end" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="11">zsh</text>
+    <!-- Desktop composition -->
+    <g class="hero-desktop">
+      <text x="34" y="44" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="0.2">
+        <tspan fill="{t["mint"]}" font-weight="700">❯</tspan>
+        <tspan fill="{t["dim"]}"> ~/seiun</tspan>
+        <tspan fill="{t["line"]}">  ·  </tspan>
+        <tspan fill="{t["dim"]}">seiun@nebula</tspan>
+      </text>
 
-    <text x="24" y="61" font-family="{MONO_FONT}" font-size="13">
-      <tspan fill="{t["mint"]}" font-weight="700">❯</tspan>
-      <tspan fill="{t["ink"]}"> fastfetch</tspan>
-      <tspan fill="{t["dim"]}"> --profile seiun</tspan>
-    </text>
+      <text x="34" y="102" fill="{t["ink"]}" font-family="{DISPLAY_FONT}" font-size="34" font-weight="600" letter-spacing="1.2">星雲希凪</text>
+      <text x="188" y="100" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="18" font-weight="400">·  Seiun Kinagi</text>
 
-    <g transform="translate(26, 78)">
-      <rect x="0" y="0" width="180" height="148" rx="8" fill="{t["surface"]}" fill-opacity="0.55" stroke="{t["line"]}" stroke-width="1"/>
-      <g stroke="{t["iris"]}" stroke-opacity="0.48" stroke-width="1.15" fill="none">
-        <polyline points="34,98 62,56 96,42 138,58 148,96 106,112 62,92 34,98"/>
-        <line x1="62" y1="56" x2="106" y2="112"/>
-        <line x1="96" y1="42" x2="106" y2="112"/>
-        <line x1="62" y1="92" x2="138" y2="58"/>
+      <text x="34" y="138" fill="{t["ink"]}" font-family="{SANS_FONT}" font-size="15.5" opacity="0.92">Founder of Seiunx Network &amp; Haruki Dev Team</text>
+      <text x="34" y="166" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="13">Guangzhou · Game community tools · AI-assisted systems &amp; ops</text>
+
+      <g transform="translate(576, 24)" aria-hidden="true">
+        <line x1="16" y1="126" x2="232" y2="126" stroke="{t["line"]}" stroke-width="1" stroke-dasharray="3 4"/>
+        <path d="M 16 124 C 52 124, 68 122, 92 108 C 114 94, 126 54, 142 54 C 158 54, 170 112, 194 121 C 208 125, 220 124, 232 124"
+              fill="none" stroke="url(#wave-stroke-{theme_name})" stroke-width="2" stroke-linecap="round"/>
+
+        <g stroke="{t["iris"]}" stroke-opacity="0.38" stroke-width="1.05" fill="none">
+          <polyline points="42,74 86,44 142,32 198,56 176,88 86,44"/>
+          <line x1="142" y1="32" x2="176" y2="88"/>
+        </g>
+        <circle cx="42" cy="74" r="2.6" fill="{t["dim"]}"/>
+        <circle cx="86" cy="44" r="3.4" fill="{t["mint"]}"/>
+        <circle cx="142" cy="32" r="4.2" fill="{t["iris"]}"/>
+        <circle cx="142" cy="32" r="8.5" fill="{t["iris"]}" opacity="0.18"/>
+        <circle cx="198" cy="56" r="3.2" fill="{t["rose"]}"/>
+        <circle cx="176" cy="88" r="2.8" fill="{t["mint"]}" opacity="0.85"/>
+        <circle cx="142" cy="54" r="3.2" fill="{t["rose"]}"/>
+        <circle cx="212" cy="124" r="3" fill="{t["mint"]}"/>
+        <circle cx="24" cy="30" r="1.2" fill="{t["dim"]}" opacity="0.6"/>
+        <circle cx="224" cy="28" r="1.3" fill="{t["mint"]}" opacity="0.65"/>
+        <circle cx="116" cy="18" r="1.1" fill="{t["dim"]}" opacity="0.55"/>
       </g>
-      <ellipse cx="91" cy="76" rx="64" ry="26" transform="rotate(-18 91 76)" fill="none" stroke="{t["mint"]}" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="3 4"/>
-      <circle cx="34" cy="98" r="2.6" fill="{t["dim"]}"/>
-      <circle cx="62" cy="56" r="3.4" fill="{t["mint"]}"/>
-      <circle cx="96" cy="42" r="4.2" fill="{t["iris"]}"/>
-      <circle cx="96" cy="42" r="8" fill="{t["iris"]}" opacity="0.2"/>
-      <circle cx="138" cy="58" r="3.2" fill="{t["rose"]}"/>
-      <circle cx="148" cy="96" r="2.4" fill="{t["dim"]}"/>
-      <circle cx="106" cy="112" r="3.6" fill="{t["mint"]}"/>
-      <circle cx="62" cy="92" r="2.6" fill="{t["ink"]}" opacity="0.85"/>
-      <circle cx="28" cy="36" r="1.1" fill="{t["dim"]}" opacity="0.6"/>
-      <circle cx="152" cy="30" r="1.2" fill="{t["dim"]}" opacity="0.6"/>
-      <circle cx="122" cy="24" r="1" fill="{t["mint"]}" opacity="0.7"/>
-      <circle cx="44" cy="124" r="1.1" fill="{t["rose"]}" opacity="0.6"/>
-      <text x="90" y="137" text-anchor="middle" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="10" letter-spacing="1.8">SEIUN · NEBULA</text>
     </g>
 
-    <text x="234" y="84" font-family="{MONO_FONT}" font-size="13.5" font-weight="700">
-      <tspan fill="{t["mint"]}">seiun</tspan><tspan fill="{t["dim"]}">@</tspan><tspan fill="{t["iris"]}">nebula</tspan>
-    </text>
-    <line x1="234" y1="91" x2="834" y2="91" stroke="{t["line"]}" stroke-width="1"/>
-    {''.join(rows_svg)}
+    <!-- Mobile composition (<=520px): all text >=28 SVG units (>=12px at 360px image width) -->
+    <g class="hero-mobile">
+      <text x="34" y="48" font-family="{MONO_FONT}" font-size="28" letter-spacing="0.2">
+        <tspan fill="{t["mint"]}" font-weight="700">❯</tspan>
+        <tspan fill="{t["dim"]}"> ~/seiun</tspan>
+      </text>
+      <circle cx="772" cy="38" r="5.5" fill="{t["iris"]}"/>
+      <circle cx="798" cy="38" r="4.2" fill="{t["mint"]}"/>
 
-    <text x="234" y="232" font-family="{MONO_FONT}" font-size="11.5" fill="{t["dim"]}">"Pursuing infinite possibilities within a finite life"</text>
+      <text x="34" y="122" fill="{t["ink"]}" font-family="{DISPLAY_FONT}" font-size="60" font-weight="600" letter-spacing="1.5">星雲希凪</text>
+      <text x="296" y="118" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="34" font-weight="400">· Seiun Kinagi</text>
+
+      <text x="34" y="172" fill="{t["ink"]}" font-family="{SANS_FONT}" font-size="32" opacity="0.95">Seiunx Network · Haruki Dev Team</text>
+    </g>
   </g>
-  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="none" stroke="{t["line"]}" stroke-width="1"/>
+  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12" fill="none" stroke="{t["line"]}" stroke-width="1"/>
 </svg>
 '''
 
 
 def render_stats_svg(theme_name: str, m: dict) -> str:
+    """Auto-synced GitHub activity & release card with clear attribution labels."""
     t = THEMES[theme_name]
     lang_colors = LANG_COLORS_DARK if theme_name == "dark" else LANG_COLORS_LIGHT
-    w, h = 860, 276
+    w, h = 840, 286
 
     tiles = [
-        (f"{m['contributions_1y']:,}", "Contributions (1y)", t["mint"]),
-        (f"{m['prs_1y']:,}", "Pull Requests (1y)", t["iris"]),
-        (f"{m['total_stars']:,}", "Total Stars", t["rose"]),
-        (f"{m['repos_contributed']:,}", "Repos Contributed", t["ink"]),
+        (f"{m['contributions_1y']:,}", "My contributions (1y)", t["mint"]),
+        (f"{m['prs_1y']:,}", "My pull requests (1y)", t["iris"]),
+        (f"{m['total_stars']:,}", "Public project stars", t["rose"]),
+        (f"{m['repos_contributed']:,}", "Repos contributed to", t["ink"]),
     ]
 
     tiles_svg = []
     for idx, (val, label, color) in enumerate(tiles):
         col = idx % 2
         row = idx // 2
-        tx = 24 + col * 194
-        ty = 76 + row * 56
+        tx = 24 + col * 188
+        ty = 78 + row * 58
         tiles_svg.append(
-            f'<rect x="{tx}" y="{ty}" width="184" height="48" rx="6" fill="{t["surface"]}" stroke="{t["line"]}" stroke-width="1"/>'
-            f'<text x="{tx + 12}" y="{ty + 22}" fill="{color}" font-family="{MONO_FONT}" font-size="16" font-weight="700">{esc(val)}</text>'
-            f'<text x="{tx + 12}" y="{ty + 39}" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="10.5">{esc(label)}</text>'
+            f'<rect x="{tx}" y="{ty}" width="178" height="50" rx="7" fill="{t["surface"]}" stroke="{t["line"]}" stroke-width="1"/>'
+            f'<text x="{tx + 12}" y="{ty + 23}" fill="{color}" font-family="{MONO_FONT}" font-size="16.5" font-weight="700">{esc(val)}</text>'
+            f'<text x="{tx + 12}" y="{ty + 41}" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="10">{esc(label)}</text>'
         )
 
-    bar_x, bar_y, bar_w, bar_h = 24, 210, 378, 9
+    bar_x, bar_y, bar_w, bar_h = 24, 218, 366, 9
+    langs = m.get("languages") or []
     bar_segments = []
-    cur_x = float(bar_x)
-    langs = m["languages"]
-    total_pct = sum(p for _, p in langs) or 100.0
-    for i, (lang, pct) in enumerate(langs):
-        seg_w = (bar_w - cur_x + bar_x) if i == len(langs) - 1 else (bar_w * pct / total_pct)
-        color = lang_colors.get(lang, lang_colors["Other"])
-        bar_segments.append(
-            f'<rect x="{cur_x:.2f}" y="{bar_y}" width="{max(0.0, seg_w):.2f}" height="{bar_h}" fill="{color}"/>'
-        )
-        cur_x += seg_w
-
     legend_svg = []
-    for idx, (lang, pct) in enumerate(langs[:6]):
-        col = idx % 3
-        row = idx // 3
-        lx = 24 + col * 129
-        ly = 236 + row * 18
-        color = lang_colors.get(lang, lang_colors["Other"])
+    if langs:
+        cur_x = float(bar_x)
+        total_pct = sum(p for _, p in langs) or 100.0
+        for i, (lang, pct) in enumerate(langs):
+            seg_w = (bar_w - cur_x + bar_x) if i == len(langs) - 1 else (bar_w * pct / total_pct)
+            color = lang_colors.get(lang, lang_colors["Other"])
+            bar_segments.append(
+                f'<rect x="{cur_x:.2f}" y="{bar_y}" width="{max(0.0, seg_w):.2f}" height="{bar_h}" fill="{color}"/>'
+            )
+            cur_x += seg_w
+
+        for idx, (lang, pct) in enumerate(langs[:6]):
+            col = idx % 3
+            row = idx // 3
+            lx = 24 + col * 124
+            ly = 245 + row * 18
+            color = lang_colors.get(lang, lang_colors["Other"])
+            legend_svg.append(
+                f'<circle cx="{lx + 4}" cy="{ly - 4}" r="3.2" fill="{color}"/>'
+                f'<text x="{lx + 11}" y="{ly}" fill="{t["ink"]}" font-family="{MONO_FONT}" font-size="10">{esc(truncate_text(lang, 10))}</text>'
+                f'<text x="{lx + 116}" y="{ly}" text-anchor="end" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="9.8">{pct:.1f}%</text>'
+            )
+    else:
+        bar_segments.append(f'<rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" fill="{t["surface"]}"/>')
         legend_svg.append(
-            f'<circle cx="{lx + 4}" cy="{ly - 4}" r="3.2" fill="{color}"/>'
-            f'<text x="{lx + 11}" y="{ly}" fill="{t["ink"]}" font-family="{MONO_FONT}" font-size="10.2">{esc(lang)}</text>'
-            f'<text x="{lx + 120}" y="{ly}" text-anchor="end" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="10">{pct:.1f}%</text>'
+            f'<text x="{bar_x}" y="246" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="10.5">No public language data available</text>'
         )
 
-    # Fixed release column geometry so long tags never overlap repo names or the divider:
-    # repo text: x=458..690 (max 32 chars), tag pill: x=698..778 (width 80, max 11 chars), date: x=836 (end)
+    # Fixed release column geometry:
+    # repo text: x=440..672 (max 31 chars), tag pill: x=682..762 (width 80, max 11 chars), date: x=816 (end)
     rel_svg = []
-    rel_start_y = 106
-    tag_x = 698.0
+    rel_start_y = 108
+    tag_x = 682.0
     tag_w = 80.0
-    for idx, rel in enumerate(m["recent_releases"][:5]):
-        ry = rel_start_y + idx * 30
-        short_repo = truncate_text(rel["repo"], 30)
-        short_tag = truncate_text(rel["tag"], 11)
-        date = rel["date"]
+    recent_releases = m.get("recent_releases") or []
+    if recent_releases:
+        for idx, rel in enumerate(recent_releases[:5]):
+            ry = rel_start_y + idx * 30
+            short_repo = truncate_text(rel["repo"], 31)
+            short_tag = truncate_text(rel["tag"], 11)
+            date_str = str(rel.get("date") or "")
+            short_date = date_str[5:10] if len(date_str) >= 10 else truncate_text(date_str, 5)
+            rel_svg.append(
+                f'<circle cx="428" cy="{ry - 4}" r="2.8" fill="{t["mint"]}"/>'
+                f'<text x="440" y="{ry}" fill="{t["ink"]}" font-family="{MONO_FONT}" font-size="11">{esc(short_repo)}</text>'
+                f'<rect x="{tag_x:.1f}" y="{ry - 13}" width="{tag_w:.1f}" height="18" rx="4" fill="{t["surface"]}" stroke="{t["line"]}" stroke-width="1"/>'
+                f'<text x="{tag_x + tag_w / 2:.1f}" y="{ry - 0.5}" text-anchor="middle" fill="{t["iris"]}" font-family="{MONO_FONT}" font-size="10.2" font-weight="600">{esc(short_tag)}</text>'
+                f'<text x="816" y="{ry}" text-anchor="end" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="10.2">{esc(short_date)}</text>'
+            )
+    else:
         rel_svg.append(
-            f'<circle cx="446" cy="{ry - 4}" r="2.8" fill="{t["mint"]}"/>'
-            f'<text x="458" y="{ry}" fill="{t["ink"]}" font-family="{MONO_FONT}" font-size="11.3">{esc(short_repo)}</text>'
-            f'<rect x="{tag_x:.1f}" y="{ry - 13}" width="{tag_w:.1f}" height="18" rx="4" fill="{t["surface"]}" stroke="{t["line"]}" stroke-width="1"/>'
-            f'<text x="{tag_x + tag_w / 2:.1f}" y="{ry - 0.5}" text-anchor="middle" fill="{t["iris"]}" font-family="{MONO_FONT}" font-size="10.3" font-weight="600">{esc(short_tag)}</text>'
-            f'<text x="836" y="{ry}" text-anchor="end" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="10.3">{esc(date[5:])}</text>'
+            f'<text x="428" y="{rel_start_y}" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="11">No recent public releases found</text>'
         )
 
-    orgs_title = " + ".join(ORGS)
-    orgs_flag = ",".join(ORGS)
+    orgs_title = " + ".join(ORGS) if ORGS else USERNAME
+    orgs_flag = ",".join(ORGS) if ORGS else USERNAME
 
-    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="GitHub telemetry and recent releases">
+    return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="GitHub activity and recent public releases across {esc(orgs_title)}">
   <defs>
     <clipPath id="stats-win-{theme_name}">
-      <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10"/>
+      <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12"/>
     </clipPath>
     <clipPath id="bar-clip-{theme_name}">
       <rect x="{bar_x}" y="{bar_y}" width="{bar_w}" height="{bar_h}" rx="4.5"/>
@@ -456,13 +489,13 @@ def render_stats_svg(theme_name: str, m: dict) -> str:
 
     <rect x="0" y="0" width="{w}" height="34" fill="{t["surface"]}"/>
     <line x1="0" y1="34" x2="{w}" y2="34" stroke="{t["line"]}" stroke-width="1"/>
-    <circle cx="20" cy="17" r="5" fill="{t["dot_r"]}" opacity="0.85"/>
-    <circle cx="38" cy="17" r="5" fill="{t["dot_y"]}" opacity="0.85"/>
-    <circle cx="56" cy="17" r="5" fill="{t["dot_g"]}" opacity="0.85"/>
-    <text x="{w // 2}" y="21" text-anchor="middle" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="12">telemetry · {esc(orgs_title)}</text>
-    <text x="{w - 18}" y="21" text-anchor="end" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="10.5">updated {esc(m["updated_at"])}</text>
+    <circle cx="20" cy="17" r="4.8" fill="{t["dot_r"]}" opacity="0.85"/>
+    <circle cx="37" cy="17" r="4.8" fill="{t["dot_y"]}" opacity="0.85"/>
+    <circle cx="54" cy="17" r="4.8" fill="{t["dot_g"]}" opacity="0.85"/>
+    <text x="{w // 2}" y="21" text-anchor="middle" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="11.5">activity · {esc(orgs_title)}</text>
+    <text x="{w - 18}" y="21" text-anchor="end" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="10.2">updated {esc(m.get("updated_at", ""))}</text>
 
-    <text x="24" y="61" font-family="{MONO_FONT}" font-size="13">
+    <text x="24" y="61" font-family="{MONO_FONT}" font-size="12.5">
       <tspan fill="{t["mint"]}" font-weight="700">❯</tspan>
       <tspan fill="{t["ink"]}"> gh stats</tspan>
       <tspan fill="{t["dim"]}"> --orgs {esc(orgs_flag)} --releases 5</tspan>
@@ -470,19 +503,19 @@ def render_stats_svg(theme_name: str, m: dict) -> str:
 
     {''.join(tiles_svg)}
 
-    <text x="24" y="201" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="11">PUBLIC CODEBASE LANGUAGES</text>
+    <text x="24" y="208" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="10.5">LANGUAGES ACROSS OUR PUBLIC PROJECTS (BY BYTES)</text>
     <g clip-path="url(#bar-clip-{theme_name})">
       {''.join(bar_segments)}
     </g>
     {''.join(legend_svg)}
 
-    <line x1="424" y1="74" x2="424" y2="256" stroke="{t["line"]}" stroke-width="1"/>
+    <line x1="408" y1="76" x2="408" y2="264" stroke="{t["line"]}" stroke-width="1"/>
 
-    <text x="444" y="84" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="11">RECENT PUBLIC RELEASES</text>
+    <text x="426" y="86" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="10.5">RECENT PUBLIC RELEASES</text>
     {''.join(rel_svg)}
-    <text x="444" y="254" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="10.2">Synced daily via GitHub Actions · public org &amp; personal repos</text>
+    <text x="426" y="262" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="9.8">Synced daily via GitHub Actions · non-fork public repos</text>
   </g>
-  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="10" fill="none" stroke="{t["line"]}" stroke-width="1"/>
+  <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12" fill="none" stroke="{t["line"]}" stroke-width="1"/>
 </svg>
 '''
 
