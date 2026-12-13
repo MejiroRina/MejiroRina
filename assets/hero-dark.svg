@@ -1,0 +1,64 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="860" height="252" viewBox="0 0 860 252" role="img" aria-label="Seiun Kinagi developer terminal profile">
+  <defs>
+    <radialGradient id="nebula-dark" cx="50%" cy="50%" r="52%">
+      <stop offset="0%" stop-color="#9d8cff" stop-opacity="0.22"/>
+      <stop offset="55%" stop-color="#7fe7cf" stop-opacity="0.08"/>
+      <stop offset="100%" stop-color="#0e0f2a" stop-opacity="0"/>
+    </radialGradient>
+    <clipPath id="win-dark">
+      <rect x="0.5" y="0.5" width="859" height="251" rx="10"/>
+    </clipPath>
+  </defs>
+
+  <g clip-path="url(#win-dark)">
+    <rect x="0" y="0" width="860" height="252" fill="#0e0f2a"/>
+    <circle cx="116" cy="144" r="88" fill="url(#nebula-dark)"/>
+
+    <rect x="0" y="0" width="860" height="34" fill="#171941"/>
+    <line x1="0" y1="34" x2="860" y2="34" stroke="#2b2e63" stroke-width="1"/>
+    <circle cx="20" cy="17" r="5" fill="#f08bb8" opacity="0.85"/>
+    <circle cx="38" cy="17" r="5" fill="#f2cf7e" opacity="0.85"/>
+    <circle cx="56" cy="17" r="5" fill="#7fe7cf" opacity="0.85"/>
+    <text x="430" y="21" text-anchor="middle" fill="#9a9cc7" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="12">seiun@nebula: ~/seiun</text>
+    <text x="842" y="21" text-anchor="end" fill="#9a9cc7" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="11">zsh</text>
+
+    <text x="24" y="61" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="13">
+      <tspan fill="#7fe7cf" font-weight="700">❯</tspan>
+      <tspan fill="#ecebfa"> fastfetch</tspan>
+      <tspan fill="#9a9cc7"> --profile seiun</tspan>
+    </text>
+
+    <g transform="translate(26, 78)">
+      <rect x="0" y="0" width="180" height="148" rx="8" fill="#171941" fill-opacity="0.55" stroke="#2b2e63" stroke-width="1"/>
+      <g stroke="#9d8cff" stroke-opacity="0.48" stroke-width="1.15" fill="none">
+        <polyline points="34,98 62,56 96,42 138,58 148,96 106,112 62,92 34,98"/>
+        <line x1="62" y1="56" x2="106" y2="112"/>
+        <line x1="96" y1="42" x2="106" y2="112"/>
+        <line x1="62" y1="92" x2="138" y2="58"/>
+      </g>
+      <ellipse cx="91" cy="76" rx="64" ry="26" transform="rotate(-18 91 76)" fill="none" stroke="#7fe7cf" stroke-opacity="0.28" stroke-width="1" stroke-dasharray="3 4"/>
+      <circle cx="34" cy="98" r="2.6" fill="#9a9cc7"/>
+      <circle cx="62" cy="56" r="3.4" fill="#7fe7cf"/>
+      <circle cx="96" cy="42" r="4.2" fill="#9d8cff"/>
+      <circle cx="96" cy="42" r="8" fill="#9d8cff" opacity="0.2"/>
+      <circle cx="138" cy="58" r="3.2" fill="#f08bb8"/>
+      <circle cx="148" cy="96" r="2.4" fill="#9a9cc7"/>
+      <circle cx="106" cy="112" r="3.6" fill="#7fe7cf"/>
+      <circle cx="62" cy="92" r="2.6" fill="#ecebfa" opacity="0.85"/>
+      <circle cx="28" cy="36" r="1.1" fill="#9a9cc7" opacity="0.6"/>
+      <circle cx="152" cy="30" r="1.2" fill="#9a9cc7" opacity="0.6"/>
+      <circle cx="122" cy="24" r="1" fill="#7fe7cf" opacity="0.7"/>
+      <circle cx="44" cy="124" r="1.1" fill="#f08bb8" opacity="0.6"/>
+      <text x="90" y="137" text-anchor="middle" fill="#9a9cc7" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="10" letter-spacing="1.8">SEIUN · NEBULA</text>
+    </g>
+
+    <text x="234" y="84" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="13.5" font-weight="700">
+      <tspan fill="#7fe7cf">seiun</tspan><tspan fill="#9a9cc7">@</tspan><tspan fill="#9d8cff">nebula</tspan>
+    </text>
+    <line x1="234" y1="91" x2="834" y2="91" stroke="#2b2e63" stroke-width="1"/>
+    <text x="234" y="104" fill="#9a9cc7" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="12.5">name</text><text x="294" y="104" fill="#ecebfa" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="12.5">星雲希凪 · Seiun Kinagi</text><text x="234" y="125" fill="#9a9cc7" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="12.5">orgs</text><text x="294" y="125" fill="#ecebfa" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="12.5">Team-Haruki · seiunx-dev  (Founder &amp; Lead Dev)</text><text x="234" y="146" fill="#9a9cc7" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="12.5">focus</text><text x="294" y="146" fill="#ecebfa" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="12.5">Game Asset/Codec Pipelines · Distributed Infra · Browser Runtimes</text><text x="234" y="167" fill="#9a9cc7" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="12.5">stack</text><text x="294" y="167" fill="#7fe7cf" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="12.5">Rust · Go · TypeScript · Python 3.14t · Vue · C# · C++</text><text x="234" y="188" fill="#9a9cc7" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="12.5">based</text><text x="294" y="188" fill="#ecebfa" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="12.5">Guangzhou, China (UTC+8)  ·  zh-CN / yue / ja / en</text><text x="234" y="209" fill="#9a9cc7" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="12.5">web</text><text x="294" y="209" fill="#9d8cff" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="12.5">seiun.io  ·  seiun@seiun.io</text>
+
+    <text x="234" y="232" font-family="'JetBrains Mono', 'Maple Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="11.5" fill="#9a9cc7">"Pursuing infinite possibilities within a finite life"</text>
+  </g>
+  <rect x="0.5" y="0.5" width="859" height="251" rx="10" fill="none" stroke="#2b2e63" stroke-width="1"/>
+</svg>
