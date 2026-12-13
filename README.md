@@ -32,10 +32,11 @@ Building native **Rust** game asset & codec libraries, high-throughput **Rust / 
 
 | Layer | Technologies |
 | --- | --- |
-| **Systems & Native** | `Rust` · `PyO3` · `NAPI-RS` · `C FFI` · `WebAssembly` · `Skia` · `C# (.NET 9)` · `C++` |
-| **Backend & Data** | `Go` · `Axum` · `Python 3.14t (no-GIL)` · `PostgreSQL` · `Redis` · `MessagePack / Avro` |
-| **Web & Runtimes** | `TypeScript` · `Vue 3` · `Bun` · `Three.js` · `PixiJS / Live2D` · `Canvas 2D` |
-| **Infra & Tooling** | `Docker` · `Caddy` · `Tailscale / WireGuard` · `Garage (S3)` · `Ory` · `GitHub Actions` |
+| **Systems & Native** | `Rust` (`Tokio` · `Axum` · `PyO3` · `NAPI-RS` · `WASM`) · `C++` (`C FFI`) · `C# (.NET 9)` · `Skia` |
+| **Backend & Data** | `Go` (`Fiber` · `GORM`) · `Python 3.14t (no-GIL)` (`uv`) · `PostgreSQL` · `Redis` · `MySQL / SQLite` · `MessagePack` · `Avro` · `Protobuf` |
+| **Web & Graphics** | `TypeScript` · `Vue 3` (`Pinia` · `Vite`) · `Tailwind CSS` · `Bun` · `Three.js` · `PixiJS` · `Live2D` · `Canvas 2D` · `Playwright` |
+| **Infra & Security** | `Linux` · `Docker Compose` · `Caddy` · `Tailscale / WireGuard` · `Garage (S3)` · `Ory (Kratos · Hydra · Oathkeeper)` · `OAuth2 / OIDC` · `GitHub Actions` · `Uptime Kuma` |
+| **Game & Media Pipelines** | `Unity AssetBundle` · `CRI Middleware (ACB / AWB / HCA / USM)` · `Brotli` · `HTTP Range Parsing` · `Binary Reverse Engineering` |
 
 <br />
 
