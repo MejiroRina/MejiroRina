@@ -76,59 +76,76 @@ MONO_FONT = (
     "'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace"
 )
 
-
-def build_graphql_query(orgs: list[str]) -> str:
-    org_blocks = []
-    for idx, org in enumerate(orgs):
-        safe_org = org.replace('"', "")
-        org_blocks.append(
-            f"""
-  org_{idx}: organization(login: "{safe_org}") {{
-    repositories(first: 50, privacy: PUBLIC, isFork: false, orderBy: {{field: PUSHED_AT, direction: DESC}}) {{
-      nodes {{
-        nameWithOwner
-        stargazerCount
-        languages(first: 5, orderBy: {{field: SIZE, direction: DESC}}) {{
-          edges {{ size node {{ name }} }}
-        }}
-        latestRelease {{ tagName publishedAt }}
-      }}
-    }}
-  }}"""
-        )
-
-    return f"""
-query($login: String!) {{
-  user(login: $login) {{
-    followers {{ totalCount }}
-    contributionsCollection {{
+USER_SUMMARY_QUERY = """
+query($login: String!) {
+  user(login: $login) {
+    followers { totalCount }
+    contributionsCollection {
       totalCommitContributions
       totalPullRequestContributions
       totalPullRequestReviewContributions
       restrictedContributionsCount
-      contributionCalendar {{ totalContributions }}
-    }}
-    repositoriesContributedTo(contributionTypes: [COMMIT, PULL_REQUEST], includeUserRepositories: true) {{
+      contributionCalendar { totalContributions }
+    }
+    repositoriesContributedTo(contributionTypes: [COMMIT, PULL_REQUEST], includeUserRepositories: true) {
       totalCount
-    }}
-    repositories(first: 50, privacy: PUBLIC, isFork: false, ownerAffiliations: [OWNER]) {{
-      nodes {{
+    }
+  }
+}
+"""
+
+USER_REPOS_QUERY = """
+query($login: String!, $cursor: String) {
+  user(login: $login) {
+    repositories(first: 100, after: $cursor, privacy: PUBLIC, isFork: false, ownerAffiliations: [OWNER]) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
         nameWithOwner
         stargazerCount
-        languages(first: 5, orderBy: {{field: SIZE, direction: DESC}}) {{
-          edges {{ size node {{ name }} }}
-        }}
-        latestRelease {{ tagName publishedAt }}
-      }}
-    }}
-  }}
-  {''.join(org_blocks)}
-}}
+        languages(first: 100, orderBy: {field: SIZE, direction: DESC}) {
+          pageInfo { hasNextPage endCursor }
+          edges { size node { name } }
+        }
+        latestRelease { tagName publishedAt }
+      }
+    }
+  }
+}
+"""
+
+ORG_REPOS_QUERY = """
+query($org: String!, $cursor: String) {
+  organization(login: $org) {
+    repositories(first: 100, after: $cursor, privacy: PUBLIC, isFork: false, orderBy: {field: PUSHED_AT, direction: DESC}) {
+      pageInfo { hasNextPage endCursor }
+      nodes {
+        nameWithOwner
+        stargazerCount
+        languages(first: 100, orderBy: {field: SIZE, direction: DESC}) {
+          pageInfo { hasNextPage endCursor }
+          edges { size node { name } }
+        }
+        latestRelease { tagName publishedAt }
+      }
+    }
+  }
+}
+"""
+
+REPO_LANGS_QUERY = """
+query($owner: String!, $name: String!, $cursor: String) {
+  repository(owner: $owner, name: $name) {
+    languages(first: 100, after: $cursor, orderBy: {field: SIZE, direction: DESC}) {
+      pageInfo { hasNextPage endCursor }
+      edges { size node { name } }
+    }
+  }
+}
 """
 
 
-def fetch_github_data(token: str) -> dict:
-    payload = json.dumps({"query": build_graphql_query(ORGS), "variables": {"login": USERNAME}}).encode("utf-8")
+def graphql_request(token: str, query: str, variables: dict) -> dict:
+    payload = json.dumps({"query": query, "variables": variables}).encode("utf-8")
     req = urllib.request.Request(
         "https://api.github.com/graphql",
         data=payload,
@@ -146,6 +163,53 @@ def fetch_github_data(token: str) -> dict:
     return body["data"]
 
 
+def complete_repo_languages(token: str, node: dict) -> None:
+    langs = node.get("languages") or {}
+    page_info = langs.get("pageInfo") or {}
+    edges = list(langs.get("edges") or [])
+    if not page_info.get("hasNextPage"):
+        return
+
+    owner, name = node["nameWithOwner"].split("/", 1)
+    cursor = page_info.get("endCursor")
+    while cursor:
+        data = graphql_request(token, REPO_LANGS_QUERY, {"owner": owner, "name": name, "cursor": cursor})
+        conn = (data.get("repository") or {}).get("languages") or {}
+        edges.extend(conn.get("edges") or [])
+        pi = conn.get("pageInfo") or {}
+        cursor = pi.get("endCursor") if pi.get("hasNextPage") else None
+    node["languages"] = {"edges": edges}
+
+
+def fetch_paginated_repos(token: str, query: str, base_vars: dict, root_key: str) -> list[dict]:
+    nodes: list[dict] = []
+    cursor: str | None = None
+    while True:
+        data = graphql_request(token, query, {**base_vars, "cursor": cursor})
+        parent = data.get(root_key)
+        if not parent or not parent.get("repositories"):
+            break
+        conn = parent["repositories"]
+        for node in conn.get("nodes") or []:
+            complete_repo_languages(token, node)
+            nodes.append(node)
+        page_info = conn.get("pageInfo") or {}
+        if not page_info.get("hasNextPage"):
+            break
+        cursor = page_info.get("endCursor")
+        if not cursor:
+            break
+    return nodes
+
+
+def fetch_github_data(token: str) -> dict:
+    summary = graphql_request(token, USER_SUMMARY_QUERY, {"login": USERNAME})
+    repo_nodes = fetch_paginated_repos(token, USER_REPOS_QUERY, {"login": USERNAME}, "user")
+    for org in ORGS:
+        repo_nodes.extend(fetch_paginated_repos(token, ORG_REPOS_QUERY, {"org": org}, "organization"))
+    return {"user": summary["user"], "repos": repo_nodes}
+
+
 def aggregate_metrics(raw: dict) -> dict:
     user = raw["user"]
     contrib = user["contributionsCollection"]
@@ -155,18 +219,11 @@ def aggregate_metrics(raw: dict) -> dict:
 
     repo_nodes = []
     seen = set()
-    groups = [user["repositories"]["nodes"]]
-    for idx in range(len(ORGS)):
-        org_data = raw.get(f"org_{idx}")
-        if org_data and org_data.get("repositories"):
-            groups.append(org_data["repositories"]["nodes"])
-
-    for group in groups:
-        for node in group:
-            name = node["nameWithOwner"]
-            if name not in seen:
-                seen.add(name)
-                repo_nodes.append(node)
+    for node in raw["repos"]:
+        name = node["nameWithOwner"]
+        if name not in seen:
+            seen.add(name)
+            repo_nodes.append(node)
 
     total_stars = sum(n["stargazerCount"] for n in repo_nodes)
 
@@ -216,6 +273,12 @@ def aggregate_metrics(raw: dict) -> dict:
 
 def esc(text: str) -> str:
     return html.escape(str(text), quote=True)
+
+
+def truncate_text(text: str, max_chars: int) -> str:
+    if len(text) <= max_chars:
+        return text
+    return text[: max_chars - 1] + "…"
 
 
 def render_hero_svg(theme_name: str) -> str:
@@ -356,22 +419,22 @@ def render_stats_svg(theme_name: str, m: dict) -> str:
             f'<text x="{lx + 120}" y="{ly}" text-anchor="end" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="10">{pct:.1f}%</text>'
         )
 
+    # Fixed release column geometry so long tags never overlap repo names or the divider:
+    # repo text: x=458..690 (max 32 chars), tag pill: x=698..778 (width 80, max 11 chars), date: x=836 (end)
     rel_svg = []
     rel_start_y = 106
+    tag_x = 698.0
+    tag_w = 80.0
     for idx, rel in enumerate(m["recent_releases"][:5]):
         ry = rel_start_y + idx * 30
-        short_repo = rel["repo"]
-        if len(short_repo) > 30:
-            short_repo = short_repo[:29] + "…"
-        tag = rel["tag"]
+        short_repo = truncate_text(rel["repo"], 30)
+        short_tag = truncate_text(rel["tag"], 11)
         date = rel["date"]
-        tag_w = max(68.0, len(tag) * 6.8 + 16)
-        tag_x = 772 - tag_w
         rel_svg.append(
             f'<circle cx="446" cy="{ry - 4}" r="2.8" fill="{t["mint"]}"/>'
             f'<text x="458" y="{ry}" fill="{t["ink"]}" font-family="{MONO_FONT}" font-size="11.3">{esc(short_repo)}</text>'
             f'<rect x="{tag_x:.1f}" y="{ry - 13}" width="{tag_w:.1f}" height="18" rx="4" fill="{t["surface"]}" stroke="{t["line"]}" stroke-width="1"/>'
-            f'<text x="{tag_x + tag_w / 2:.1f}" y="{ry - 0.5}" text-anchor="middle" fill="{t["iris"]}" font-family="{MONO_FONT}" font-size="10.3" font-weight="600">{esc(tag)}</text>'
+            f'<text x="{tag_x + tag_w / 2:.1f}" y="{ry - 0.5}" text-anchor="middle" fill="{t["iris"]}" font-family="{MONO_FONT}" font-size="10.3" font-weight="600">{esc(short_tag)}</text>'
             f'<text x="836" y="{ry}" text-anchor="end" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="10.3">{esc(date[5:])}</text>'
         )
 
