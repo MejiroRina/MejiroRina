@@ -296,11 +296,11 @@ def render_hero_svg(theme_name: str) -> str:
 
     Echoes seiun.io's 星夜/朝凪 palette and `❯ ~/seiun` terminal signature. Desktop shows
     the identity block alongside a decorative constellation + baseline wave; narrow viewports
-    switch via internal CSS `@media (max-width: 520px)` to a full-width, large-type layout
-    so every line stays legible at 360px width without relying on GitHub `<source media>`.
+    switch via internal CSS `@media (max-width: 520px)` to a 3-line large-type layout where
+    every text element is >=28 SVG units (>=12px rendered at 360px image width).
     """
     t = THEMES[theme_name]
-    w, h = 840, 184
+    w, h = 840, 204
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="星雲希凪 · Seiun Kinagi — Founder of Seiunx Network and Haruki Dev Team">
   <style>
     .hero-mobile {{ display: none; }}
@@ -332,20 +332,20 @@ def render_hero_svg(theme_name: str) -> str:
 
     <!-- Desktop composition -->
     <g class="hero-desktop">
-      <text x="34" y="38" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="0.2">
+      <text x="34" y="44" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="0.2">
         <tspan fill="{t["mint"]}" font-weight="700">❯</tspan>
         <tspan fill="{t["dim"]}"> ~/seiun</tspan>
         <tspan fill="{t["line"]}">  ·  </tspan>
         <tspan fill="{t["dim"]}">seiun@nebula</tspan>
       </text>
 
-      <text x="34" y="92" fill="{t["ink"]}" font-family="{DISPLAY_FONT}" font-size="34" font-weight="600" letter-spacing="1.2">星雲希凪</text>
-      <text x="188" y="90" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="18" font-weight="400">·  Seiun Kinagi</text>
+      <text x="34" y="102" fill="{t["ink"]}" font-family="{DISPLAY_FONT}" font-size="34" font-weight="600" letter-spacing="1.2">星雲希凪</text>
+      <text x="188" y="100" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="18" font-weight="400">·  Seiun Kinagi</text>
 
-      <text x="34" y="128" fill="{t["ink"]}" font-family="{SANS_FONT}" font-size="15.5" opacity="0.92">Founder of Seiunx Network &amp; Haruki Dev Team</text>
-      <text x="34" y="155" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="13">Guangzhou · Game community tools · AI-assisted systems &amp; ops</text>
+      <text x="34" y="138" fill="{t["ink"]}" font-family="{SANS_FONT}" font-size="15.5" opacity="0.92">Founder of Seiunx Network &amp; Haruki Dev Team</text>
+      <text x="34" y="166" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="13">Guangzhou · Game community tools · AI-assisted systems &amp; ops</text>
 
-      <g transform="translate(576, 14)" aria-hidden="true">
+      <g transform="translate(576, 24)" aria-hidden="true">
         <line x1="16" y1="126" x2="232" y2="126" stroke="{t["line"]}" stroke-width="1" stroke-dasharray="3 4"/>
         <path d="M 16 124 C 52 124, 68 122, 92 108 C 114 94, 126 54, 142 54 C 158 54, 170 112, 194 121 C 208 125, 220 124, 232 124"
               fill="none" stroke="url(#wave-stroke-{theme_name})" stroke-width="2" stroke-linecap="round"/>
@@ -368,20 +368,19 @@ def render_hero_svg(theme_name: str) -> str:
       </g>
     </g>
 
-    <!-- Mobile composition (<=520px): full-width large typography, minimal decorative footprint -->
+    <!-- Mobile composition (<=520px): all text >=28 SVG units (>=12px at 360px image width) -->
     <g class="hero-mobile">
-      <text x="32" y="42" font-family="{MONO_FONT}" font-size="22" letter-spacing="0.2">
+      <text x="34" y="48" font-family="{MONO_FONT}" font-size="28" letter-spacing="0.2">
         <tspan fill="{t["mint"]}" font-weight="700">❯</tspan>
-        <tspan fill="{t["dim"]}"> ~/seiun · seiun@nebula</tspan>
+        <tspan fill="{t["dim"]}"> ~/seiun</tspan>
       </text>
-      <circle cx="776" cy="34" r="5" fill="{t["iris"]}"/>
-      <circle cx="798" cy="34" r="3.8" fill="{t["mint"]}"/>
+      <circle cx="772" cy="38" r="5.5" fill="{t["iris"]}"/>
+      <circle cx="798" cy="38" r="4.2" fill="{t["mint"]}"/>
 
-      <text x="32" y="102" fill="{t["ink"]}" font-family="{DISPLAY_FONT}" font-size="52" font-weight="600" letter-spacing="1.5">星雲希凪</text>
-      <text x="262" y="99" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="30" font-weight="400">· Seiun Kinagi</text>
+      <text x="34" y="122" fill="{t["ink"]}" font-family="{DISPLAY_FONT}" font-size="60" font-weight="600" letter-spacing="1.5">星雲希凪</text>
+      <text x="296" y="118" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="34" font-weight="400">· Seiun Kinagi</text>
 
-      <text x="32" y="142" fill="{t["ink"]}" font-family="{SANS_FONT}" font-size="26" opacity="0.95">Founder · Seiunx Network &amp; Haruki Dev Team</text>
-      <text x="32" y="170" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="21">Guangzhou · Game tools · AI-assisted ops</text>
+      <text x="34" y="172" fill="{t["ink"]}" font-family="{SANS_FONT}" font-size="32" opacity="0.95">Seiunx Network · Haruki Dev Team</text>
     </g>
   </g>
   <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12" fill="none" stroke="{t["line"]}" stroke-width="1"/>

@@ -1,4 +1,4 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="840" height="184" viewBox="0 0 840 184" role="img" aria-label="星雲希凪 · Seiun Kinagi — Founder of Seiunx Network and Haruki Dev Team">
+<svg xmlns="http://www.w3.org/2000/svg" width="840" height="204" viewBox="0 0 840 204" role="img" aria-label="星雲希凪 · Seiun Kinagi — Founder of Seiunx Network and Haruki Dev Team">
   <style>
     .hero-mobile { display: none; }
     @media (max-width: 520px) {
@@ -19,30 +19,30 @@
       <stop offset="100%" stop-color="#f08bb8" stop-opacity="0.45"/>
     </linearGradient>
     <clipPath id="hero-clip-dark">
-      <rect x="0.5" y="0.5" width="839" height="183" rx="12"/>
+      <rect x="0.5" y="0.5" width="839" height="203" rx="12"/>
     </clipPath>
   </defs>
 
   <g clip-path="url(#hero-clip-dark)">
-    <rect x="0" y="0" width="840" height="184" fill="#0e0f2a"/>
-    <rect x="0" y="0" width="840" height="184" fill="url(#nebula-glow-dark)"/>
+    <rect x="0" y="0" width="840" height="204" fill="#0e0f2a"/>
+    <rect x="0" y="0" width="840" height="204" fill="url(#nebula-glow-dark)"/>
 
     <!-- Desktop composition -->
     <g class="hero-desktop">
-      <text x="34" y="38" font-family="'Maple Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="13.5" letter-spacing="0.2">
+      <text x="34" y="44" font-family="'Maple Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="13.5" letter-spacing="0.2">
         <tspan fill="#7fe7cf" font-weight="700">❯</tspan>
         <tspan fill="#9a9cc7"> ~/seiun</tspan>
         <tspan fill="#2b2e63">  ·  </tspan>
         <tspan fill="#9a9cc7">seiun@nebula</tspan>
       </text>
 
-      <text x="34" y="92" fill="#ecebfa" font-family="'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'Songti SC', 'Noto Serif CJK SC', 'Noto Serif CJK JP', Georgia, serif" font-size="34" font-weight="600" letter-spacing="1.2">星雲希凪</text>
-      <text x="188" y="90" fill="#9a9cc7" font-family="'Maple Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="18" font-weight="400">·  Seiun Kinagi</text>
+      <text x="34" y="102" fill="#ecebfa" font-family="'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'Songti SC', 'Noto Serif CJK SC', 'Noto Serif CJK JP', Georgia, serif" font-size="34" font-weight="600" letter-spacing="1.2">星雲希凪</text>
+      <text x="188" y="100" fill="#9a9cc7" font-family="'Maple Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="18" font-weight="400">·  Seiun Kinagi</text>
 
-      <text x="34" y="128" fill="#ecebfa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="15.5" opacity="0.92">Founder of Seiunx Network &amp; Haruki Dev Team</text>
-      <text x="34" y="155" fill="#9a9cc7" font-family="'Maple Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="13">Guangzhou · Game community tools · AI-assisted systems &amp; ops</text>
+      <text x="34" y="138" fill="#ecebfa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="15.5" opacity="0.92">Founder of Seiunx Network &amp; Haruki Dev Team</text>
+      <text x="34" y="166" fill="#9a9cc7" font-family="'Maple Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="13">Guangzhou · Game community tools · AI-assisted systems &amp; ops</text>
 
-      <g transform="translate(576, 14)" aria-hidden="true">
+      <g transform="translate(576, 24)" aria-hidden="true">
         <line x1="16" y1="126" x2="232" y2="126" stroke="#2b2e63" stroke-width="1" stroke-dasharray="3 4"/>
         <path d="M 16 124 C 52 124, 68 122, 92 108 C 114 94, 126 54, 142 54 C 158 54, 170 112, 194 121 C 208 125, 220 124, 232 124"
               fill="none" stroke="url(#wave-stroke-dark)" stroke-width="2" stroke-linecap="round"/>
@@ -65,21 +65,20 @@
       </g>
     </g>
 
-    <!-- Mobile composition (<=520px): full-width large typography, minimal decorative footprint -->
+    <!-- Mobile composition (<=520px): all text >=28 SVG units (>=12px at 360px image width) -->
     <g class="hero-mobile">
-      <text x="32" y="42" font-family="'Maple Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="22" letter-spacing="0.2">
+      <text x="34" y="48" font-family="'Maple Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="28" letter-spacing="0.2">
         <tspan fill="#7fe7cf" font-weight="700">❯</tspan>
-        <tspan fill="#9a9cc7"> ~/seiun · seiun@nebula</tspan>
+        <tspan fill="#9a9cc7"> ~/seiun</tspan>
       </text>
-      <circle cx="776" cy="34" r="5" fill="#9d8cff"/>
-      <circle cx="798" cy="34" r="3.8" fill="#7fe7cf"/>
+      <circle cx="772" cy="38" r="5.5" fill="#9d8cff"/>
+      <circle cx="798" cy="38" r="4.2" fill="#7fe7cf"/>
 
-      <text x="32" y="102" fill="#ecebfa" font-family="'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'Songti SC', 'Noto Serif CJK SC', 'Noto Serif CJK JP', Georgia, serif" font-size="52" font-weight="600" letter-spacing="1.5">星雲希凪</text>
-      <text x="262" y="99" fill="#9a9cc7" font-family="'Maple Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="30" font-weight="400">· Seiun Kinagi</text>
+      <text x="34" y="122" fill="#ecebfa" font-family="'Shippori Mincho', 'Hiragino Mincho ProN', 'Yu Mincho', 'Songti SC', 'Noto Serif CJK SC', 'Noto Serif CJK JP', Georgia, serif" font-size="60" font-weight="600" letter-spacing="1.5">星雲希凪</text>
+      <text x="296" y="118" fill="#9a9cc7" font-family="'Maple Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="34" font-weight="400">· Seiun Kinagi</text>
 
-      <text x="32" y="142" fill="#ecebfa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="26" opacity="0.95">Founder · Seiunx Network &amp; Haruki Dev Team</text>
-      <text x="32" y="170" fill="#9a9cc7" font-family="'Maple Mono', 'JetBrains Mono', ui-monospace, 'SFMono-Regular', Menlo, Consolas, 'Liberation Mono', 'PingFang SC', 'Hiragino Sans GB', monospace" font-size="21">Guangzhou · Game tools · AI-assisted ops</text>
+      <text x="34" y="172" fill="#ecebfa" font-family="-apple-system, BlinkMacSystemFont, 'Segoe UI', 'PingFang SC', 'Hiragino Sans GB', 'Microsoft YaHei', sans-serif" font-size="32" opacity="0.95">Seiunx Network · Haruki Dev Team</text>
     </g>
   </g>
-  <rect x="0.5" y="0.5" width="839" height="183" rx="12" fill="none" stroke="#2b2e63" stroke-width="1"/>
+  <rect x="0.5" y="0.5" width="839" height="203" rx="12" fill="none" stroke="#2b2e63" stroke-width="1"/>
 </svg>
