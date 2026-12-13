@@ -55,7 +55,7 @@ Building native **Rust** game asset & codec libraries, high-throughput **Rust / 
   <a href="https://github.com/Team-Haruki">Team-Haruki</a> ·
   <a href="https://github.com/seiunx-dev">seiunx-dev</a> ·
   <a href="https://neo.haruki.seiunx.com">Docs</a> ·
-  <a href="https://discord.com/users/seiun_kinagi">Discord</a> ·
+  <a href="https://discord.com/users/740990994023186624">Discord</a> ·
   <a href="https://space.bilibili.com/12654527">Bilibili</a> ·
   <a href="mailto:seiun@seiun.io">seiun@seiun.io</a>
 </div>
