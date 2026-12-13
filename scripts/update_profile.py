@@ -224,8 +224,8 @@ def render_hero_svg(theme_name: str) -> str:
     rows = [
         ("name", "星雲希凪 · Seiun Kinagi", t["ink"]),
         ("orgs", "Team-Haruki · seiunx-dev  (Founder & Lead Dev)", t["ink"]),
-        ("focus", "Game Asset / Codec Pipelines · High-Perf Backends · Web Runtimes", t["ink"]),
-        ("stack", "Rust · Go · TypeScript · Python · Vue · C#", t["mint"]),
+        ("focus", "Game Asset/Codec Pipelines · Distributed Infra · Browser Runtimes", t["ink"]),
+        ("stack", "Rust · Go · TypeScript · Python 3.14t · Vue · C# · C++", t["mint"]),
         ("based", "Guangzhou, China (UTC+8)  ·  zh-CN / yue / ja / en", t["ink"]),
         ("web", "seiun.io  ·  seiun@seiun.io", t["iris"]),
     ]
