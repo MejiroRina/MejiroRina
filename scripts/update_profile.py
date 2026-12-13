@@ -292,14 +292,23 @@ def truncate_text(text: str, max_chars: int) -> str:
 
 
 def render_hero_svg(theme_name: str) -> str:
-    """Airy, high-contrast typographic hero with large readable text (desktop & 360px mobile).
+    """Typographic hero with separate desktop and mobile (<=520px) SVG compositions.
 
-    Echoes seiun.io's 星夜/朝凪 palette, `❯ ~/seiun` terminal signature, and a purely
-    decorative constellation + baseline wave motif (no fake metrics or dense micro-tables).
+    Echoes seiun.io's 星夜/朝凪 palette and `❯ ~/seiun` terminal signature. Desktop shows
+    the identity block alongside a decorative constellation + baseline wave; narrow viewports
+    switch via internal CSS `@media (max-width: 520px)` to a full-width, large-type layout
+    so every line stays legible at 360px width without relying on GitHub `<source media>`.
     """
     t = THEMES[theme_name]
     w, h = 840, 184
     return f'''<svg xmlns="http://www.w3.org/2000/svg" width="{w}" height="{h}" viewBox="0 0 {w} {h}" role="img" aria-label="星雲希凪 · Seiun Kinagi — Founder of Seiunx Network and Haruki Dev Team">
+  <style>
+    .hero-mobile {{ display: none; }}
+    @media (max-width: 520px) {{
+      .hero-desktop {{ display: none; }}
+      .hero-mobile {{ display: inline; }}
+    }}
+  </style>
   <defs>
     <radialGradient id="nebula-glow-{theme_name}" cx="82%" cy="46%" r="44%">
       <stop offset="0%" stop-color="{t["iris"]}" stop-opacity="0.22"/>
@@ -321,48 +330,58 @@ def render_hero_svg(theme_name: str) -> str:
     <rect x="0" y="0" width="{w}" height="{h}" fill="{t["bg"]}"/>
     <rect x="0" y="0" width="{w}" height="{h}" fill="url(#nebula-glow-{theme_name})"/>
 
-    <!-- Subtle top terminal prompt signature -->
-    <text x="34" y="38" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="0.2">
-      <tspan fill="{t["mint"]}" font-weight="700">❯</tspan>
-      <tspan fill="{t["dim"]}"> ~/seiun</tspan>
-      <tspan fill="{t["line"]}">  ·  </tspan>
-      <tspan fill="{t["dim"]}">seiun@nebula</tspan>
-    </text>
+    <!-- Desktop composition -->
+    <g class="hero-desktop">
+      <text x="34" y="38" font-family="{MONO_FONT}" font-size="13.5" letter-spacing="0.2">
+        <tspan fill="{t["mint"]}" font-weight="700">❯</tspan>
+        <tspan fill="{t["dim"]}"> ~/seiun</tspan>
+        <tspan fill="{t["line"]}">  ·  </tspan>
+        <tspan fill="{t["dim"]}">seiun@nebula</tspan>
+      </text>
 
-    <!-- Primary display name (high legibility even at 360px viewport) -->
-    <text x="34" y="92" fill="{t["ink"]}" font-family="{DISPLAY_FONT}" font-size="34" font-weight="600" letter-spacing="1.2">星雲希凪</text>
-    <text x="188" y="90" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="18" font-weight="400">·  Seiun Kinagi</text>
+      <text x="34" y="92" fill="{t["ink"]}" font-family="{DISPLAY_FONT}" font-size="34" font-weight="600" letter-spacing="1.2">星雲希凪</text>
+      <text x="188" y="90" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="18" font-weight="400">·  Seiun Kinagi</text>
 
-    <!-- Human-first identity line -->
-    <text x="34" y="128" fill="{t["ink"]}" font-family="{SANS_FONT}" font-size="15.5" opacity="0.92">Founder of Seiunx Network &amp; Haruki Dev Team</text>
-    <text x="34" y="155" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="13">Guangzhou · Game community tools · AI-assisted systems &amp; ops</text>
+      <text x="34" y="128" fill="{t["ink"]}" font-family="{SANS_FONT}" font-size="15.5" opacity="0.92">Founder of Seiunx Network &amp; Haruki Dev Team</text>
+      <text x="34" y="155" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="13">Guangzhou · Game community tools · AI-assisted systems &amp; ops</text>
 
-    <!-- Right-side decorative motif: constellation + stylized baseline curve (purely visual) -->
-    <g transform="translate(576, 14)" aria-hidden="true">
-      <!-- Faint baseline reference line -->
-      <line x1="16" y1="126" x2="232" y2="126" stroke="{t["line"]}" stroke-width="1" stroke-dasharray="3 4"/>
-      <!-- Decorative curve evoking a spike returning to baseline -->
-      <path d="M 16 124 C 52 124, 68 122, 92 108 C 114 94, 126 54, 142 54 C 158 54, 170 112, 194 121 C 208 125, 220 124, 232 124"
-            fill="none" stroke="url(#wave-stroke-{theme_name})" stroke-width="2" stroke-linecap="round"/>
+      <g transform="translate(576, 14)" aria-hidden="true">
+        <line x1="16" y1="126" x2="232" y2="126" stroke="{t["line"]}" stroke-width="1" stroke-dasharray="3 4"/>
+        <path d="M 16 124 C 52 124, 68 122, 92 108 C 114 94, 126 54, 142 54 C 158 54, 170 112, 194 121 C 208 125, 220 124, 232 124"
+              fill="none" stroke="url(#wave-stroke-{theme_name})" stroke-width="2" stroke-linecap="round"/>
 
-      <!-- Minimal nebula constellation above the curve -->
-      <g stroke="{t["iris"]}" stroke-opacity="0.38" stroke-width="1.05" fill="none">
-        <polyline points="42,74 86,44 142,32 198,56 176,88 86,44"/>
-        <line x1="142" y1="32" x2="176" y2="88"/>
+        <g stroke="{t["iris"]}" stroke-opacity="0.38" stroke-width="1.05" fill="none">
+          <polyline points="42,74 86,44 142,32 198,56 176,88 86,44"/>
+          <line x1="142" y1="32" x2="176" y2="88"/>
+        </g>
+        <circle cx="42" cy="74" r="2.6" fill="{t["dim"]}"/>
+        <circle cx="86" cy="44" r="3.4" fill="{t["mint"]}"/>
+        <circle cx="142" cy="32" r="4.2" fill="{t["iris"]}"/>
+        <circle cx="142" cy="32" r="8.5" fill="{t["iris"]}" opacity="0.18"/>
+        <circle cx="198" cy="56" r="3.2" fill="{t["rose"]}"/>
+        <circle cx="176" cy="88" r="2.8" fill="{t["mint"]}" opacity="0.85"/>
+        <circle cx="142" cy="54" r="3.2" fill="{t["rose"]}"/>
+        <circle cx="212" cy="124" r="3" fill="{t["mint"]}"/>
+        <circle cx="24" cy="30" r="1.2" fill="{t["dim"]}" opacity="0.6"/>
+        <circle cx="224" cy="28" r="1.3" fill="{t["mint"]}" opacity="0.65"/>
+        <circle cx="116" cy="18" r="1.1" fill="{t["dim"]}" opacity="0.55"/>
       </g>
-      <circle cx="42" cy="74" r="2.6" fill="{t["dim"]}"/>
-      <circle cx="86" cy="44" r="3.4" fill="{t["mint"]}"/>
-      <circle cx="142" cy="32" r="4.2" fill="{t["iris"]}"/>
-      <circle cx="142" cy="32" r="8.5" fill="{t["iris"]}" opacity="0.18"/>
-      <circle cx="198" cy="56" r="3.2" fill="{t["rose"]}"/>
-      <circle cx="176" cy="88" r="2.8" fill="{t["mint"]}" opacity="0.85"/>
-      <!-- Peak & baseline accent dots on decorative wave -->
-      <circle cx="142" cy="54" r="3.2" fill="{t["rose"]}"/>
-      <circle cx="212" cy="124" r="3" fill="{t["mint"]}"/>
-      <!-- Star dust -->
-      <circle cx="24" cy="30" r="1.2" fill="{t["dim"]}" opacity="0.6"/>
-      <circle cx="224" cy="28" r="1.3" fill="{t["mint"]}" opacity="0.65"/>
-      <circle cx="116" cy="18" r="1.1" fill="{t["dim"]}" opacity="0.55"/>
+    </g>
+
+    <!-- Mobile composition (<=520px): full-width large typography, minimal decorative footprint -->
+    <g class="hero-mobile">
+      <text x="32" y="42" font-family="{MONO_FONT}" font-size="22" letter-spacing="0.2">
+        <tspan fill="{t["mint"]}" font-weight="700">❯</tspan>
+        <tspan fill="{t["dim"]}"> ~/seiun · seiun@nebula</tspan>
+      </text>
+      <circle cx="776" cy="34" r="5" fill="{t["iris"]}"/>
+      <circle cx="798" cy="34" r="3.8" fill="{t["mint"]}"/>
+
+      <text x="32" y="102" fill="{t["ink"]}" font-family="{DISPLAY_FONT}" font-size="52" font-weight="600" letter-spacing="1.5">星雲希凪</text>
+      <text x="262" y="99" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="30" font-weight="400">· Seiun Kinagi</text>
+
+      <text x="32" y="142" fill="{t["ink"]}" font-family="{SANS_FONT}" font-size="26" opacity="0.95">Founder · Seiunx Network &amp; Haruki Dev Team</text>
+      <text x="32" y="170" fill="{t["dim"]}" font-family="{MONO_FONT}" font-size="21">Guangzhou · Game tools · AI-assisted ops</text>
     </g>
   </g>
   <rect x="0.5" y="0.5" width="{w - 1}" height="{h - 1}" rx="12" fill="none" stroke="{t["line"]}" stroke-width="1"/>

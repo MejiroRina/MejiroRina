@@ -43,7 +43,7 @@ I lead product direction, system design, and operations for community Project SE
 </div>
 
 <p align="center">
-  <sub>Contributions &amp; PRs reflect my GitHub account; stars, language bytes, and releases aggregate non-fork public repos across <code>MejiroRina</code>, <code>Team-Haruki</code>, and <code>seiunx-dev</code>.</sub>
+  <sub>Contributions &amp; PRs reflect my GitHub account; stars, language bytes (excluding HTML, CSS, Shell, Dockerfile, and build scripts), and releases aggregate non-fork public repos across <code>MejiroRina</code>, <code>Team-Haruki</code>, and <code>seiunx-dev</code>.</sub>
 </p>
 
 <br />
